@@ -54,9 +54,12 @@ export async function refreshFeed(bucket, secret, fetcher = fetch) {
   const started = Date.now();
   // Never send user data to this endpoint. Redirects are rejected to protect the key.
   let response;
-  try { response = await fetcher(url, { redirect: "error", signal: AbortSignal.timeout(90_000) }); }
+  try { response = await fetcher(url, { redirect: "manual", signal: AbortSignal.timeout(90_000) }); }
   catch { throw new Error("feed_network_error"); }
-  if (!response.ok) throw new Error("feed_http_" + response.status);
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error("feed_http_" + response.status);
+  }
   const content = await boundedText(response.body, MAX_FEED_BYTES);
   const { blob, count, skipped, sample } = buildSnapshot(content);
   const previous = await bucket.head(FEED_KEY);
