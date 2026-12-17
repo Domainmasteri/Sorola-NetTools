@@ -1,0 +1,17 @@
+{
+  "name": "sorola-security",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["17,47 * * * *"] },
+  "r2_buckets": [
+    { "binding": "SECURITY_DATA", "bucket_name": "sorola-security-data" }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 1 },
+    "traces": { "enabled": false }
+  }
+}
