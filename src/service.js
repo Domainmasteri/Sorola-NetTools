@@ -58,8 +58,11 @@ export default {
     try {
       const update = await refreshFeed(env.SECURITY_DATA, env.URLHAUS_FEED_URL);
       console.log(JSON.stringify({ event: "feed_refresh", source: "urlhaus", ...update }));
-    } catch {
-      console.error(JSON.stringify({ event: "feed_refresh_failed", source: "urlhaus" }));
+    } catch (error) {
+      const safeReasons = new Set(["feed_not_configured", "feed_url_invalid", "feed_url_not_allowed", "feed_network_error", "body_limit", "missing_body", "feed_format", "feed_records_limit", "feed_too_small", "feed_shrink", "feed_readback_failed"]);
+      const message = error instanceof Error ? error.message : "";
+      const reason = safeReasons.has(message) || /^feed_http_[1-5][0-9]{2}$/.test(message) ? message : "feed_processing_error";
+      console.error(JSON.stringify({ event: "feed_refresh_failed", source: "urlhaus", reason }));
       throw new Error("feed_refresh_failed");
     }
   }
