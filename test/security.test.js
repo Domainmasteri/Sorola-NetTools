@@ -117,7 +117,7 @@ test("feed refresh rejects empty, corrupted, redirected and unauthorized sources
   const bucket = await setup({ feed: false });
   const result = await refreshFeed(bucket, secretUrl, async (url, opts) => {
     assert.equal(url,secretUrl);
-    assert.equal(opts.redirect,"error");
+    assert.equal(opts.redirect,"manual");
     return new Response(feedText);
   });
   assert.equal(result.replaced,true);
@@ -129,7 +129,8 @@ test("feed refresh rejects empty, corrupted, redirected and unauthorized sources
     assert.equal((await bucket.head(FEED_KEY)).etag,old.etag);
   }
   await assert.rejects(refreshFeed(bucket, "https://example.com/v2/files/exports/key/urls.txt", async () => { throw new Error("should not fetch"); }));
-  await assert.rejects(refreshFeed(bucket,secretUrl,async()=>new Response("",{status:403})));
+  await assert.rejects(refreshFeed(bucket,secretUrl,async()=>new Response("",{status:403})), /feed_http_403/);
+  await assert.rejects(refreshFeed(bucket,secretUrl,async()=>new Response(null,{status:302,headers:{Location:"https://example.com/"}})), /feed_http_302/);
 });
 
 test("HTTP boundary validates size and content type and does not echo private URLs", async () => {
