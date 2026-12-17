@@ -35,7 +35,7 @@ class MemoryR2 {
 }
 
 const urls = Array.from({ length: 20 }, (_, i) => "https://example.com/malware-" + i);
-const feedText = ["# synthetic test data; not a real threat feed", ...urls].join("\n");
+const feedText = ["# synthetic test data; not a real threat feed", "ftp://example.com/fixture", ...urls].join("\n");
 const secretUrl = "https://urlhaus-api.abuse.ch/v2/files/exports/example-key/urls.txt";
 const emptyPolicy = { version: 1, urls: [], hosts: [], sha256: [] };
 const hash = sha256("harmless synthetic test fixture");
@@ -121,6 +121,8 @@ test("feed refresh rejects empty, corrupted, redirected and unauthorized sources
     return new Response(feedText);
   });
   assert.equal(result.replaced,true);
+  assert.equal(result.readback,"passed");
+  assert.equal(result.skipped,1);
   const old = await bucket.head(FEED_KEY);
   for (const bad of ["<html>bad</html>", "https://example.com/only-one", "", "https://example.com/a\nnot-a-url"]) {
     await assert.rejects(refreshFeed(bucket, secretUrl, async () => new Response(bad)));
